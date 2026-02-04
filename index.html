@@ -1,0 +1,440 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Favorite Person</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        /* --- GLOBAL STYLES --- */
+        :root {
+            --primary-pink: #ff6b81;
+            --soft-pink: #ff9a9e;
+            --bg-gradient: linear-gradient(120deg, #f6d365 0%, #fda085 100%);
+            --bg-pink: linear-gradient(to top, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background-image: var(--bg-pink);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #4a4a4a;
+        }
+
+        /* --- FALLING HEARTS BACKGROUND (Visible everywhere) --- */
+        .heart-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .heart-particle {
+            position: absolute;
+            color: #ff4757;
+            font-size: 20px;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- INTRO SCREEN (YES/NO) --- */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2000; /* Above everything */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: var(--bg-pink); /* Matches main theme */
+        }
+
+        .intro-title {
+            font-family: 'Pacifico', cursive;
+            font-size: 3rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 50px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 50px;
+            position: relative; /* For absolute positioning of 'No' */
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Nunito', sans-serif;
+            font-weight: bold;
+            transition: transform 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .yes-btn {
+            background-color: #4cd137;
+            color: white;
+        }
+        .yes-btn:hover { transform: scale(1.1); background-color: #44bd32; }
+
+        .no-btn {
+            background-color: #ff4757;
+            color: white;
+            position: relative; /* Starts relative, becomes absolute when moved */
+        }
+
+        /* --- MAIN CONTENT (Hidden Initially) --- */
+        #main-content {
+            display: none; /* Hidden until YES is clicked */
+            position: relative;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 1s ease-in;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1.title {
+            font-family: 'Pacifico', cursive;
+            font-size: 3rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-top: 20px;
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* --- CAROUSEL --- */
+        .carousel-section {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px; 
+            height: 450px; 
+            margin: 0 auto;
+            border-radius: 15px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.6); 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide.active { display: flex; animation: fade 0.8s; }
+        
+        @keyframes fade {
+            from { opacity: 0.4 } 
+            to { opacity: 1 }
+        }
+
+        .slide img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .caption {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+            padding: 15px;
+            box-sizing: border-box;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        /* --- GRID SECTION --- */
+        .grid-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 50px;
+        }
+        .grid-item {
+            background: white;
+            padding: 8px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            height: 180px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .grid-item:hover { transform: rotate(-2deg) scale(1.05); }
+        
+        .grid-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        /* --- SURPRISE BUTTON --- */
+        .reveal-btn {
+            background: #4cd137;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(76, 209, 55, 0.4);
+            transition: transform 0.2s, background 0.3s;
+            font-family: 'Nunito', sans-serif;
+            font-weight: bold;
+        }
+        .reveal-btn:hover {
+            transform: translateY(-3px);
+            background: #44bd32;
+        }
+
+        /* --- MODAL (LETTER POPUP) --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 3000; /* Higher than intro */
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.7); 
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: scale(0.9);}
+            to {opacity: 1; transform: scale(1);}
+        }
+
+        .paper {
+            background-color: #fff;
+            width: 85%;
+            max-width: 400px;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: left;
+            position: relative;
+        }
+
+        .paper-title {
+            color: #d63031;
+            font-family: 'Nunito', sans-serif; 
+            font-weight: 800;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 2px solid #ffeaa7;
+            padding-bottom: 10px;
+        }
+
+        .paper-content {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .close-btn {
+            display: block;
+            margin: 25px auto 0;
+            background: #ff6b81;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .close-btn:hover { background: #ff4757; }
+
+    </style>
+</head>
+<body>
+
+    <div class="heart-bg" id="heart-bg"></div>
+
+    <div id="intro-screen">
+        <h1 class="intro-title">Will you be my Valentine?</h1>
+        <div class="buttons-container">
+            <button class="btn yes-btn" onclick="startJourney()">Yes</button>
+            <button class="btn no-btn" id="noBtn" onmouseover="moveButton()" onclick="moveButton()">No</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="container">
+            <h1 class="title">You Are My Everything</h1>
+
+            <div class="carousel-section">
+                <div class="carousel-container">
+                    <div class="slide fade active">
+                        <img src="slide1.jpg" alt="Memory 1">
+                        <div class="caption">Our first adventure together</div>
+                    </div>
+                    <div class="slide fade">
+                        <img src="slide2.jpg" alt="Memory 2">
+                        <div class="caption">The day you said yes</div>
+                    </div>
+                    <div class="slide fade">
+                        <img src="slide3.jpg" alt="Memory 3">
+                        <div class="caption">Just laughing together</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-section">
+                <div class="grid-item"><img src="grid1.jpg" alt="1"></div>
+                <div class="grid-item"><img src="grid2.jpg" alt="2"></div>
+                <div class="grid-item"><img src="grid3.jpg" alt="3"></div>
+            </div>
+
+            <button class="reveal-btn" onclick="openModal()">
+                Surprise! 💌
+            </button>
+        </div>
+    </div>
+
+    <div id="letterModal" class="modal">
+        <div class="paper">
+            <div class="paper-title">A Letter From My Heart</div>
+            <div class="paper-content">
+                <p>My Dearest Love,</p>
+                <p>Every day with you feels like a beautiful dream that I never want to wake up from.</p>
+                <p>You are the sunshine that brightens my darkest days, the melody that makes my heart sing, and the reason I believe in magic.</p>
+                <p>I love you more than words can express.</p>
+            </div>
+            <button class="close-btn" onclick="closeModal()">My heart is yours ❤️</button>
+        </div>
+    </div>
+
+    <script>
+        /* --- BACKGROUND HEARTS --- */
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-particle');
+            heart.innerHTML = '❤';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+            heart.style.animationDuration = Math.random() * 3 + 2 + 's'; 
+            document.getElementById('heart-bg').appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 5000);
+        }
+        setInterval(createHeart, 300);
+
+        /* --- NO BUTTON LOGIC (Teleport) --- */
+        function moveButton() {
+            const noBtn = document.getElementById('noBtn');
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+        }
+
+        /* --- YES BUTTON LOGIC (Start the experience) --- */
+        function startJourney() {
+            // Hide intro
+            document.getElementById('intro-screen').style.display = 'none';
+            
+            // Show main content
+            const mainContent = document.getElementById('main-content');
+            mainContent.style.display = 'block';
+            
+            // Fade in effect
+            setTimeout(() => {
+                mainContent.style.opacity = '1';
+            }, 50);
+
+            // Pop up the letter after a short delay
+            setTimeout(() => {
+                openModal();
+            }, 1000);
+        }
+
+        /* --- CAROUSEL LOGIC --- */
+        let slideIndex = 0;
+        showSlides();
+
+        function showSlides() {
+            let i;
+            let slides = document.getElementsByClassName("slide");
+            for (i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";  
+            }
+            slideIndex++;
+            if (slideIndex > slides.length) {slideIndex = 1}    
+            slides[slideIndex-1].style.display = "flex"; 
+            setTimeout(() => showSlides(), 4000); 
+        }
+
+        /* --- MODAL LOGIC --- */
+        const modal = document.getElementById("letterModal");
+
+        function openModal() {
+            modal.style.display = "flex";
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+        }
+    </script>
+</body>
+</html>
